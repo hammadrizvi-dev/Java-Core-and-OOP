@@ -1,0 +1,37 @@
+name: Java Core and OOP CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Compile core modules and unit runner
+        run: |
+          mkdir -p build/core build/swing
+          javac -encoding UTF-8 -Xlint:unchecked -d build/core \
+            01-java-basics/*.java \
+            02-oop-and-design/com/lab/payment/*.java \
+            02-oop-and-design/*.java \
+            03-data-structures-and-concurrency/*.java \
+            tests/CoreTestRunner.java
+
+      - name: Run Java CoreTestRunner
+        run: java -cp build/core CoreTestRunner
+
+      - name: Verify Swing desktop modules compile
+        run: |
+          javac -encoding UTF-8 -Xlint:unchecked -d build/swing \
+            04-swing-desktop-apps/*.java
